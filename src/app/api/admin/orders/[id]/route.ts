@@ -16,6 +16,7 @@ const action = z.discriminatedUnion('type', [
   z.object({ type: z.literal('refund'), amountKes: z.number().positive().optional(), note: z.string().max(300).optional() }),
 ]);
 
+type OrderItem = { status: string; [k: string]: any };
 function rollup(items: Array<{ status: string }>, fallback: string) {
   const live = items.filter((i) => i.status !== 'cancelled'); if (!live.length) return 'cancelled';
   if (live.every((i) => i.status === 'delivered')) return 'delivered';
@@ -34,7 +35,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!a.success) return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
   const firestore = db(); const ref = firestore.collection('orders').doc(id);
   const snap = await ref.get(); if (!snap.exists) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  const o = snap.data()!; const items = [...o.items] as Array<Record<string, any>>; const x = a.data;
+  const o = snap.data()!; const items = [...o.items] as OrderItem[]; const x = a.data;
   const paid = o.paymentStatus === 'paid';
   let msg: [string, string] | null = null;
 
