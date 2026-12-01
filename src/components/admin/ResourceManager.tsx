@@ -30,7 +30,7 @@ export default function ResourceManager({ name }: { name: string }) {
     if (r.ok) { toast('Saved'); setEdit(null); load(); } else toast((await r.json()).error ?? 'Save failed');
   }
   async function del(id: string) { if (!confirm(name === 'products' ? 'Archive this product?' : 'Delete this record?')) return; const r = await fetch(`/api/admin/resource/${name}?id=${encodeURIComponent(id)}`, { method: 'DELETE', headers: await authHeader() }); toast(r.ok ? 'Done' : 'Failed'); load(); }
-  function Input({ f }: { f: Field }) {
+  function renderInput(f: Field) {
     const v = edit!.data[f.key]; const set = (x: any) => setEdit({ ...edit!, data: { ...edit!.data, [f.key]: x } });
     switch (f.type) {
       case 'textarea': return <textarea rows={3} className="field" value={v ?? ''} onChange={(e) => set(e.target.value)} />;
@@ -49,7 +49,7 @@ export default function ResourceManager({ name }: { name: string }) {
   }
   return (
     <div><div className="flex items-center justify-between"><h1 className="font-serif text-3xl">{def.label}</h1>{!def.readOnly && !edit && <button className="btn" onClick={() => setEdit({ id: '', data: name === 'products' ? { status: 'draft', fulfilment: 'stocked' } : {}, isNew: true })}>Add new</button>}</div>
-      {edit ? <div className="mt-6 max-w-2xl space-y-4 border bg-white p-5">{def.fields.map((f) => <label key={f.key} className="block"><span className="label">{f.label}{f.required && '*'}</span>{f.hint && <span className="ml-2 text-[11px] text-charcoal/50">{f.hint}</span>}<Input f={f} /></label>)}
+      {edit ? <div className="mt-6 max-w-2xl space-y-4 border bg-white p-5">{def.fields.map((f) => <label key={f.key} className="block"><span className="label">{f.label}{f.required && '*'}</span>{f.hint && <span className="ml-2 text-[11px] text-charcoal/50">{f.hint}</span>}{renderInput(f)}</label>)}
         <div className="flex gap-3"><button className="btn" onClick={save}>Save</button><button className="btn-outline" onClick={() => setEdit(null)}>Cancel</button></div></div>
         : rows === null ? <p className="mt-6">Loading…</p> : rows.length === 0 ? <p className="mt-6 text-[13px] text-charcoal/60">Nothing here yet.</p> :
           <table className="mt-6 w-full bg-white text-left text-[13px]"><thead><tr className="border-b">{def.columns.map((c) => <th key={c} className="p-2 label">{c}</th>)}<th /></tr></thead><tbody>{rows.map((r) => <tr key={r.id} className="border-b">{def.columns.map((c) => <td key={c} className="p-2">{c === 'id' ? r.id : show(r[c])}</td>)}<td className="p-2 text-right">{!def.readOnly && <><button className="underline" onClick={() => setEdit({ id: r.id, isNew: false, data: name === 'store_settings' ? { data: Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'id')) } : { ...r } })}>Edit</button><button className="ml-3 text-[#b3261e] underline" onClick={() => del(r.id)}>{name === 'products' ? 'Archive' : 'Delete'}</button></>}</td></tr>)}</tbody></table>}
