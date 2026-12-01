@@ -35,7 +35,7 @@ export async function settleOrderPayment(txRef: string, source: string, raw?: un
   if (!claimed) return { ok: true as const, status: 'paid' };
 
   await commitReservation(firestore, orderRef.id);
-  const items = (order.items as Array<Record<string, unknown>>).map((it) => ({ ...it, status: it.fulfilment === 'stocked' ? 'reserved' : 'awaiting_sourcing' }));
+  const items: Array<Record<string, any>> = (order.items as Array<Record<string, any>>).map((it) => ({ ...it, status: it.fulfilment === 'stocked' ? 'reserved' : 'awaiting_sourcing' }));
   let hasSourced = false;
   for (const it of items) {
     if (it.fulfilment === 'sourced') {
