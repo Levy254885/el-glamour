@@ -1,0 +1,12 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { --ink: #151515; }
+html { scroll-behavior: smooth; }
+body { background: #fff; color: var(--ink); font-family: var(--font-sans), Helvetica, Arial, sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }
+@layer components {
+  .nap-link { @apply text-[11px] uppercase tracking-nap hover:underline underline-offset-4; }
+  .btn { @apply inline-flex items-center justify-center bg-charcoal text-white text-[11px] uppercase tracking-nap px-8 py-3.5 transition hover:bg-black disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn-outline { @apply inline-flex items-center justify-center border border-charcoal text-charcoal text-[11px] uppercase tracking-nap px-8 py-3.5 hover:bg-charcoal hover:text-white transition; }
+  .field { @apply w-full border-0 border-b border-charcoal/40 bg-transparent px-0 py-2 text-sm focus:border-charcoal focus:ring-0 focus:outline-none; }
+  .label { @apply block text-[11px] uppercase tracking-nap text-charcoal/60; }
+}
+.ph { background: linear-gradient(160deg, #F7E3E5, #E8D8C5); }
