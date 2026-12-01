@@ -1,1 +1,5 @@
-{ "crons": [{ "path": "/api/cron/release-reservations", "schedule": "*/15 * * * *" }] }
+{
+  "crons": [
+    { "path": "/api/cron/release-reservations", "schedule": "0 3 * * *" }
+  ]
+}
