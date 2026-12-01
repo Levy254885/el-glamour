@@ -2,12 +2,14 @@ import { z } from 'zod';
 import { db, adminConfigured } from './firebase-admin';
 import { getProductById, getZones } from './data';
 import type { CartItem, PricedLine, ShippingRate } from './types';
+import { maybeSweep } from './reservation-sweep';
 
 export const cartSchema = z.array(z.object({ productId: z.string().min(1).max(100), sku: z.string().min(1).max(100), qty: z.number().int().min(1).max(20) })).max(50);
 const MAX_SOURCED_QTY = 5;
 
 /** Prices every line from the server-side catalogue. Browser-supplied prices are never read. */
 export async function priceLines(items: CartItem[]): Promise<PricedLine[]> {
+  await maybeSweep();
   const out: PricedLine[] = [];
   for (const it of items) {
     const p = await getProductById(it.productId);
