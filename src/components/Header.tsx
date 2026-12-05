@@ -46,7 +46,7 @@ export default function Header() {
             {currencies.map((c) => <option key={c}>{c}</option>)}
           </select>
         </div>
-        <Link href="/" className="absolute left-1/2 -translate-x-1/2 font-serif text-xl tracking-[0.3em] md:text-2xl">ELEG LAMOUR</Link>
+        <Link href="/" className="absolute left-1/2 -translate-x-1/2 font-serif text-xl tracking-[0.3em] md:text-2xl">ELEGLAMOUR</Link>
         <div className="flex items-center gap-4">
           <button className="nap-link" onClick={() => setSearch(true)}>Search</button>
           <Link href="/account/wishlist" aria-label="Wish list" className="hidden md:inline">☆{wish.length > 0 && <sup>{wish.length}</sup>}</Link>
@@ -58,7 +58,7 @@ export default function Header() {
       </nav>
       {menu && (
         <div className="fixed inset-0 z-50 overflow-auto bg-white text-charcoal" role="dialog" aria-modal="true">
-          <div className="flex items-center justify-between border-b px-4 py-4"><span className="font-serif tracking-[0.3em]">ELEG LAMOUR</span><button onClick={() => setMenu(false)} aria-label="Close menu">✕</button></div>
+          <div className="flex items-center justify-between border-b px-4 py-4"><span className="font-serif tracking-[0.3em]">ELEGLAMOUR</span><button onClick={() => setMenu(false)} aria-label="Close menu">✕</button></div>
           <ul className="divide-y px-4">
             {NAV.map(([l, h]) => <li key={l}><Link onClick={() => setMenu(false)} href={h} className="block py-4 text-sm uppercase tracking-nap">{l}</Link></li>)}
             <li><Link onClick={() => setMenu(false)} href={user ? '/account' : '/login'} className="block py-4 text-sm uppercase tracking-nap">{user ? 'Account' : 'Sign in / Register'}</Link></li>
