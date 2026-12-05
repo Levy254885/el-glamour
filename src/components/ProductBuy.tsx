@@ -32,7 +32,7 @@ export default function ProductBuy({ product: p, stock }: { product: Product; st
         </div>
       </div>
       <div className="order-3">
-        <h1 className="font-serif text-3xl tracking-wide">ELEG LAMOUR</h1><p className="mt-1 text-[13px] text-charcoal/80">{p.name}</p>
+        <h1 className="font-serif text-3xl tracking-wide">ELEGLAMOUR</h1><p className="mt-1 text-[13px] text-charcoal/80">{p.name}</p>
         <Price kes={p.price} compare={p.compareAtPrice} className="mt-3 block text-[13px] font-semibold" />
         <p className="mt-4 text-[12px]"><span className="text-charcoal/60">Colour:</span> {color}</p>
         <div className="mt-2 flex gap-2">{colors.map(([c, h]) => <button key={c} onClick={() => { setColor(c); setSize(''); }} aria-label={c} aria-pressed={c === color} className={`h-7 w-7 rounded-full border ${c === color ? 'ring-2 ring-charcoal ring-offset-2' : 'border-charcoal/20'}`} style={{ background: h ?? '#ccc' }} />)}</div>
