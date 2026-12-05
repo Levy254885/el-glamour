@@ -12,13 +12,13 @@ const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap
 const url = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
 export const metadata: Metadata = {
   metadataBase: new URL(url),
-  title: { default: 'ELEG LAMOUR — Women’s fashion', template: '%s | ELEG LAMOUR' },
+  title: { default: 'ELEGLAMOUR — Women’s fashion', template: '%s | ELEGLAMOUR' },
   description: 'Elegance meets glamour in every piece. Women’s fashion delivered internationally.',
-  openGraph: { siteName: 'ELEG LAMOUR', type: 'website' },
+  openGraph: { siteName: 'ELEGLAMOUR', type: 'website' },
   verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } : undefined,
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'ELEG LAMOUR', url, sameAs: ['https://instagram.com/eleglamour_'] };
+  const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'ELEGLAMOUR', url, sameAs: ['https://instagram.com/eleglamour_'] };
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
