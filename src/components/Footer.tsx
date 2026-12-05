@@ -4,7 +4,7 @@ import { useState } from 'react';
 const wa = process.env.NEXT_PUBLIC_WHATSAPP_URL;
 const cols: [string, [string, string][]][] = [
   ['Customer care', [['Contact us', '/contact'], ['FAQ', '/info/faq'], ['Shipping information', '/info/shipping'], ['Returns & exchanges', '/info/returns'], ['Size guide', '/info/size-guide'], ['Track an order', '/track']]],
-  ['ELEG LAMOUR', [['About us', '/info/about'], ['Collections', '/collections'], ['New in', '/shop?flag=new']]],
+  ['ELEGLAMOUR', [['About us', '/info/about'], ['Collections', '/collections'], ['New in', '/shop?flag=new']]],
   ['Legal', [['Privacy policy', '/info/privacy'], ['Terms & conditions', '/info/terms'], ['Cookie information', '/info/cookies']]],
 ];
 export default function Footer() {
@@ -23,7 +23,7 @@ export default function Footer() {
           {wa && <p className="mt-2 text-[13px]"><a href={wa} target="_blank" rel="noopener" className="hover:underline">WhatsApp support</a></p>}
         </div>
       </div>
-      <div className="border-t py-5 text-center text-[11px] tracking-wide text-charcoal/60">© {new Date().getFullYear()} ELEG LAMOUR — Pieces of Eleglamour. All rights reserved.</div>
+      <div className="border-t py-5 text-center text-[11px] tracking-wide text-charcoal/60">© {new Date().getFullYear()} ELEGLAMOUR — Pieces of Eleglamour. All rights reserved.</div>
     </footer>
   );
 }
