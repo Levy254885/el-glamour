@@ -23,7 +23,7 @@ export default async function ProductPage({ params }: P) {
     snaps.forEach((s, i) => { const d = s.data(); stock[p.variants[i].sku] = Math.max(0, (d?.onHand ?? 0) - (d?.reserved ?? 0)); });
   } else if (p.fulfilment === 'stocked') stock = Object.fromEntries(p.variants.map((v) => [v.sku, 10]));
   const url = process.env.NEXT_PUBLIC_APP_URL ?? '';
-  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.description, sku: p.variants[0]?.sku, image: p.images.map((i) => cld(i, 1200)).filter(Boolean), brand: { '@type': 'Brand', name: 'ELEG LAMOUR' }, offers: { '@type': 'Offer', priceCurrency: 'KES', price: p.price, availability: p.fulfilment === 'sourced' || Object.values(stock).some((n) => n > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: `${url}/product/${p.slug}` } };
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.description, sku: p.variants[0]?.sku, image: p.images.map((i) => cld(i, 1200)).filter(Boolean), brand: { '@type': 'Brand', name: 'ELEGLAMOUR' }, offers: { '@type': 'Offer', priceCurrency: 'KES', price: p.price, availability: p.fulfilment === 'sourced' || Object.values(stock).some((n) => n > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: `${url}/product/${p.slug}` } };
   const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Clothing', '/shop'], [p.name, `/product/${p.slug}`]].map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: url + h })) };
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-6 md:px-6">
