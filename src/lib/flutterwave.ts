@@ -7,7 +7,7 @@ export async function initPayment(p: { txRef: string; amount: number; currency: 
   const options = p.currency === 'KES' && p.country === 'KE' ? 'mpesa,card' : 'card';
   const r = await fetch(`${API}/payments`, {
     method: 'POST', headers: { Authorization: `Bearer ${key()}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ tx_ref: p.txRef, amount: p.amount, currency: p.currency, redirect_url: p.redirectUrl, payment_options: options, customer: { email: p.email, name: p.name, phonenumber: p.phone }, customizations: { title: 'ELEG LAMOUR', description: 'Order payment' }, meta: p.meta }),
+    body: JSON.stringify({ tx_ref: p.txRef, amount: p.amount, currency: p.currency, redirect_url: p.redirectUrl, payment_options: options, customer: { email: p.email, name: p.name, phonenumber: p.phone }, customizations: { title: 'ELEGLAMOUR', description: 'Order payment' }, meta: p.meta }),
   });
   const j = await r.json();
   if (!r.ok || j.status !== 'success') throw new Error(j.message ?? 'Flutterwave init failed');
