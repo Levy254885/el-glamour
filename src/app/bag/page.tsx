@@ -20,7 +20,7 @@ export default function Bag() {
         <ul className="mt-6 divide-y border-y">{lines.map((l) => (
           <li key={l.sku} className="flex gap-4 py-5">
             <div className="relative aspect-[4/5] w-24 shrink-0"><ProductImage src={l.image} alt={l.name} sizes="96px" /></div>
-            <div className="flex-1 text-[13px]"><p className="text-[11px] font-semibold uppercase tracking-nap">ELEG LAMOUR</p><p>{l.name}</p><p className="text-charcoal/60">{l.color} · {l.size}</p>
+            <div className="flex-1 text-[13px]"><p className="text-[11px] font-semibold uppercase tracking-nap">ELEGLAMOUR</p><p>{l.name}</p><p className="text-charcoal/60">{l.color} · {l.size}</p>
               {l.fulfilment === 'sourced' && <p className="text-[11px] text-gold">Sourced to order</p>}
               {l.message && <p role="alert" className="text-[12px] text-[#b3261e]">{l.message}</p>}
               <div className="mt-3 flex items-center gap-3"><button aria-label="Decrease" className="h-7 w-7 border" onClick={() => setQty(l.sku, l.qty - 1)}>−</button><span>{l.qty}</span><button aria-label="Increase" className="h-7 w-7 border" disabled={l.qty >= l.maxQty} onClick={() => setQty(l.sku, l.qty + 1)}>+</button><button onClick={() => remove(l.sku)} className="ml-4 text-[11px] uppercase tracking-nap underline">Remove</button></div></div>
