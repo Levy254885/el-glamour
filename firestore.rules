@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admin_users/$(request.auth.uid)) && get(/databases/$(database)/documents/admin_users/$(request.auth.uid)).data.active != false; }
+
+    // Public catalogue (read-only from clients; all writes go through server routes using the Admin SDK)
+    match /products/{id} { allow read: if resource.data.status == 'active' || isAdmin(); allow write: if false; }
+    match /categories/{id} { allow read: if true; allow write: if false; }
+    match /collections/{id} { allow read: if true; allow write: if false; }
+    match /banners/{id} { allow read: if true; allow write: if false; }
+    match /shipping_zones/{id} { allow read: if true; allow write: if false; }
+    match /exchange_rates/{id} { allow read: if true; allow write: if false; }
+    match /reviews/{id} { allow read: if resource.data.approved == true || isAdmin(); allow write: if false; }
+
+    // Private user data
+    match /users/{uid} { allow read, update: if signedIn() && request.auth.uid == uid; allow create: if signedIn() && request.auth.uid == uid; }
+    match /wishlists/{uid} { allow read: if signedIn() && request.auth.uid == uid; allow write: if false; }
+    match /orders/{id} { allow read: if signedIn() && resource.data.uid == request.auth.uid; allow write: if false; }
+
+    // Server-only collections (no client access at all)
+    match /{col}/{doc=**} {
+      allow read, write: if false;
+    }
+  }
+}
