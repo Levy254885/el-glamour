@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { adminConfigured, db } from '@/lib/firebase-admin';
+import { missingAdminEnv, db } from '@/lib/firebase-admin';
 import { verifyUser } from '@/lib/auth';
 // Tells the admin UI who is signed in and what they may do. Server routes still enforce permissions independently.
 export async function GET(req: Request) {
-  if (!adminConfigured) return NextResponse.json({ error: 'Server is missing Firebase Admin env variables', code: 'no_admin_env' }, { status: 500 });
+  const missing = missingAdminEnv();
+  if (missing.length) return NextResponse.json({ error: `This deployment cannot see: ${missing.join(', ')}. (Environment: ${process.env.VERCEL_ENV ?? 'unknown'}, address: ${req.headers.get('host')}). In Vercel → Settings → Environment Variables, make sure each is ticked for this environment, then redeploy.`, code: 'no_admin_env' }, { status: 500 });
   try {
     const t = await verifyUser(req);
     if (!t) return NextResponse.json({ error: 'Your sign-in token was rejected. Check the FIREBASE_ADMIN_* values belong to the same Firebase project as NEXT_PUBLIC_FIREBASE_*, then sign in again.', code: 'bad_token' }, { status: 401 });
