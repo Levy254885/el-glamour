@@ -9,9 +9,15 @@ async function list<T>(name: string, fallback: T[]): Promise<T[]> {
     return s.empty ? fallback : s.docs.map((d) => ({ id: d.id, ...d.data() }) as T);
   } catch { return fallback; }
 }
+/** Firestore documents can be incomplete (e.g. saved by an older form). Fill safe defaults so a bad record can never crash the storefront. */
+function normalizeProduct(p: Product): Product {
+  return { ...p, slug: p.slug || p.id, name: p.name || 'Untitled product', description: p.description ?? '', price: Number(p.price) || 0, images: Array.isArray(p.images) ? p.images : [],
+    collections: Array.isArray(p.collections) ? p.collections : [], variants: Array.isArray(p.variants) ? p.variants : [], category: p.category ?? '', fulfilment: p.fulfilment === 'sourced' ? 'sourced' : 'stocked' };
+}
 export async function getProducts(): Promise<Product[]> {
   const all = await list<Product>('products', demoProducts);
-  return all.filter((p) => p.status === 'active');
+  // Only live products that can actually be bought (have a price and at least one size/colour variant).
+  return all.filter((p) => p.status === 'active').map(normalizeProduct).filter((p) => p.price > 0 && p.variants.length > 0);
 }
 export async function getProduct(slug: string) { return (await getProducts()).find((p) => p.slug === slug) ?? null; }
 export const getProductById = async (id: string) => (await getProducts()).find((p) => p.id === id) ?? null;
