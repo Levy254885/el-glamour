@@ -62,7 +62,7 @@ export default function StaffAdmin() {
                   <button className="text-[#b3261e]" onClick={async () => { if (confirm(`Remove ${r.email}? Their login will be deleted.`) && (await call('DELETE', undefined, `?uid=${r.id}`))) { toast('Removed'); load(); } }}>Remove</button>
                 </div>)}
             </div>
-            {editing?.uid === r.id && <div className="mt-3 space-y-3 border-t pt-3">
+            {editing && editing.uid === r.id && <div className="mt-3 space-y-3 border-t pt-3">
               <label><span className="label">Role</span><select className="field max-w-xs" value={editing.role} onChange={(e) => setEditing({ ...editing, role: e.target.value })}><option value="staff">Staff</option><option value="manager">Manager</option></select></label>
               {editing.role === 'staff' && <PermBoxes value={editing.permissions} onChange={(v) => setEditing({ ...editing, permissions: v })} />}
               <div className="flex gap-3"><button className="btn" onClick={async () => { if (await call('PATCH', { uid: editing.uid, role: editing.role, permissions: editing.role === 'manager' ? [] : editing.permissions })) { toast('Saved'); setEditing(null); load(); } }}>Save</button><button className="btn-outline" onClick={() => setEditing(null)}>Cancel</button></div></div>}
