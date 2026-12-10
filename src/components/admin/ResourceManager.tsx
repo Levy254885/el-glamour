@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { authHeader } from '@/lib/firebase-client';
 import { RESOURCES, type Field } from '@/lib/admin-config';
 import { useStore } from '../Providers';
+import ProductImage from '../ProductImage';
 
 async function upload(file: File, kind: string): Promise<string> {
   const s = await fetch('/api/cloudinary/sign', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeader()) }, body: JSON.stringify({ kind }) }).then((r) => r.json());
@@ -41,7 +42,7 @@ export default function ResourceManager({ name }: { name: string }) {
       case 'json': return <textarea rows={6} className="field font-mono text-xs" defaultValue={v ? JSON.stringify(v, null, 2) : ''} onBlur={(e) => { try { set(e.target.value.trim() ? JSON.parse(e.target.value) : undefined); } catch { toast('Invalid JSON'); } }} />;
       case 'image': case 'images': {
         const arr: string[] = f.type === 'images' ? v ?? [] : v ? [v] : [];
-        return <div><div className="flex flex-wrap gap-2 text-[11px]">{arr.map((a) => <span key={a} className="border bg-white px-2 py-1">{a.slice(-24)} <button type="button" className="ml-1 text-[#b3261e]" onClick={() => set(f.type === 'images' ? arr.filter((x) => x !== a) : undefined)}>✕</button></span>)}</div>
+        return <div><div className="flex flex-wrap gap-3 text-[11px]">{arr.map((a) => <div key={a} className="w-24 text-center"><div className="relative aspect-[4/5] bg-ivory"><ProductImage src={a} alt="Uploaded picture" sizes="96px" /></div><button type="button" className="mt-1 text-[#b3261e] underline" onClick={() => set(f.type === 'images' ? arr.filter((x) => x !== a) : undefined)}>Remove</button></div>)}</div>
           <input type="file" accept="image/*" className="mt-2 text-xs" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; try { const id = await upload(file, def.uploadKind ?? 'brand'); set(f.type === 'images' ? [...arr, id] : id); toast('Uploaded'); } catch (x) { toast((x as Error).message); } }} /></div>;
       }
       default: return <input className="field" value={v ?? ''} onChange={(e) => set(e.target.value)} />;
