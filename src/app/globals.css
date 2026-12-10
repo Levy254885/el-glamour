@@ -1,6 +1,9 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 :root { --ink: #151515; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html, body { max-width: 100%; overflow-x: clip; }
+img, svg, video { max-width: 100%; height: auto; }
+.line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 body { background: #fff; color: var(--ink); font-family: var(--font-sans), Helvetica, Arial, sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }
 @layer components {
   .nap-link { @apply text-[11px] uppercase tracking-nap hover:underline underline-offset-4; }
