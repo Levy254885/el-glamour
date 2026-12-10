@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { z } from 'zod';
 import { db } from '@/lib/firebase-admin';
 import { audit, requireAdmin } from '@/lib/auth';
@@ -92,7 +92,7 @@ export async function PUT(req: Request) {
   if (d.compareAtPrice && d.compareAtPrice > d.price) doc.compareAtPrice = d.compareAtPrice;
   if (d.fulfilment === 'sourced') doc.sourcing = d.sourcing ?? { minDays: 7, maxDays: 14 };
   await f.collection('products').doc(productId).set(doc);
-  revalidatePath('/', 'layout');
+  revalidatePath('/', 'layout'); revalidateTag('catalog');
   await audit(actor, existing ? 'product:update' : 'product:create', productId, { name: d.name, published: d.published });
   return NextResponse.json({ ok: true, id: productId, slug: productId, live: d.published });
 }
@@ -105,7 +105,7 @@ export async function PATCH(req: Request) {
   const ref = db().collection('products').doc(p.data.id);
   if (!(await ref.get()).exists) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   await ref.update({ status: p.data.status, updatedAt: Date.now() });
-  revalidatePath('/', 'layout');
+  revalidatePath('/', 'layout'); revalidateTag('catalog');
   await audit(actor, `product:${p.data.status}`, p.data.id);
   return NextResponse.json({ ok: true });
 }
