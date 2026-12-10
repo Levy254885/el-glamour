@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/firebase-admin';
 import { audit, requireAdmin, type Permission } from '@/lib/auth';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { DEFAULT_PAGES } from '@/lib/default-pages';
 
 // Whitelist of admin-editable collections and the permission each requires.
@@ -43,7 +43,7 @@ export async function PUT(req: Request, { params }: Ctx) {
   }
   await db().collection(name).doc(id).set(data, { merge: false });
   await audit(actor, `update:${name}`, id);
-  revalidatePath('/', 'layout');
+  revalidatePath('/', 'layout'); revalidateTag('catalog');
   return NextResponse.json({ ok: true });
 }
 export async function DELETE(req: Request, { params }: Ctx) {
@@ -56,6 +56,6 @@ export async function DELETE(req: Request, { params }: Ctx) {
   if (name === 'products') await db().collection('products').doc(id).update({ status: 'archived' }); // archive, never hard-delete
   else await db().collection(name).doc(id).delete();
   await audit(actor, `delete:${name}`, id);
-  revalidatePath('/', 'layout');
+  revalidatePath('/', 'layout'); revalidateTag('catalog');
   return NextResponse.json({ ok: true });
 }
