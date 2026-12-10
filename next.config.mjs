@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: { remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }] },
+  images: { loader: 'custom', loaderFile: './src/lib/image-loader.ts' },
+  compress: true,
   poweredByHeader: false,
   async headers() {
     return [{ source: '/(.*)', headers: [
