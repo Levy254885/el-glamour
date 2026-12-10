@@ -27,22 +27,22 @@ export default function Checkout() {
   }
   const charge = q && currency !== 'KES' ? null : null; void charge;
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-10">
       <h1 className="font-serif text-3xl">Checkout</h1>
       {!user && <p className="mt-2 text-[13px]">Checking out as a guest. <Link href="/login?next=/checkout" className="underline">Sign in</Link> to use your saved details.</p>}
-      <form onSubmit={pay} className="mt-8 grid gap-12 md:grid-cols-[1fr_380px]">
+      <form onSubmit={pay} className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
         <div className="space-y-6">
-          <fieldset className="grid gap-5 md:grid-cols-2"><legend className="label mb-3 text-charcoal">Contact</legend>
-            <label className="md:col-span-2"><span className="label">Email*</span><input required type="email" className="field" value={f.email} onChange={set('email')} autoComplete="email" /></label>
+          <fieldset className="grid gap-5 sm:grid-cols-2"><legend className="label mb-3 text-charcoal">Contact</legend>
+            <label className="sm:col-span-2"><span className="label">Email*</span><input required type="email" className="field" value={f.email} onChange={set('email')} autoComplete="email" /></label>
             <label><span className="label">Full name*</span><input required minLength={2} className="field" value={f.name} onChange={set('name')} autoComplete="name" /></label>
             <label><span className="label">Phone*</span><input required type="tel" className="field" value={f.phone} onChange={set('phone')} autoComplete="tel" /></label></fieldset>
-          <fieldset className="grid gap-5 md:grid-cols-2"><legend className="label mb-3 text-charcoal">Delivery address</legend>
+          <fieldset className="grid gap-5 sm:grid-cols-2"><legend className="label mb-3 text-charcoal">Delivery address</legend>
             <label><span className="label">Country*</span><select className="field" value={f.country} onChange={set('country')}>{COUNTRIES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select></label>
             <label><span className="label">City*</span><input required className="field" value={f.city} onChange={set('city')} /></label>
             <label><span className="label">{f.country === 'KE' ? 'County' : 'Region / state'}</span><input className="field" value={f.region} onChange={set('region')} /></label>
             <label><span className="label">Postal code</span><input className="field" value={f.postal} onChange={set('postal')} /></label>
-            <label className="md:col-span-2"><span className="label">Address*</span><input required minLength={4} className="field" value={f.address} onChange={set('address')} autoComplete="street-address" /></label>
-            <label className="md:col-span-2"><span className="label">Delivery instructions</span><textarea className="field" rows={2} value={f.notes} onChange={set('notes')} /></label></fieldset>
+            <label className="sm:col-span-2"><span className="label">Address*</span><input required minLength={4} className="field" value={f.address} onChange={set('address')} autoComplete="street-address" /></label>
+            <label className="sm:col-span-2"><span className="label">Delivery instructions</span><textarea className="field" rows={2} value={f.notes} onChange={set('notes')} /></label></fieldset>
           <fieldset><legend className="label mb-3 text-charcoal">Delivery method</legend>
             {q && q.options.length === 0 && <p className="text-[13px] text-[#b3261e]">We don’t have a delivery option configured for this country yet. Please contact us.</p>}
             {q?.options.map((o) => <label key={o.id} className="flex items-center justify-between border-b py-3 text-[13px]"><span className="flex items-center gap-3"><input type="radio" name="rate" checked={rateId === o.id} onChange={() => setRateId(o.id)} /> {o.name}{o.minDays ? ` · ${o.minDays}–${o.maxDays} days (estimate)` : ''}{o.demo ? ' · demo rate' : ''}</span><span>{o.priceKes === 0 ? 'Free' : money(o.priceKes)}</span></label>)}</fieldset>
