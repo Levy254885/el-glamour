@@ -1,13 +1,16 @@
+import { unstable_cache } from 'next/cache';
 import { adminConfigured, db } from './firebase-admin';
 import { demoBanners, demoCategories, demoCollections, demoProducts, demoZones } from './demo-data';
 import type { Banner, Category, Collection, Product, ShippingZone } from './types';
 
+// Shared across requests and invalidated instantly when an admin saves (revalidateTag('catalog')); otherwise refreshed every 5 minutes.
+const readCollection = unstable_cache(
+  async (name: string) => { const s = await db().collection(name).get(); return s.docs.map((d) => ({ id: d.id, ...d.data() })); },
+  ['firestore-collection'], { revalidate: 300, tags: ['catalog'] },
+);
 async function list<T>(name: string, fallback: T[]): Promise<T[]> {
   if (!adminConfigured) return fallback;
-  try {
-    const s = await db().collection(name).get();
-    return s.empty ? fallback : s.docs.map((d) => ({ id: d.id, ...d.data() }) as T);
-  } catch { return fallback; }
+  try { const rows = (await readCollection(name)) as unknown as T[]; return rows.length ? rows : fallback; } catch { return fallback; }
 }
 /** Firestore documents can be incomplete (e.g. saved by an older form). Fill safe defaults so a bad record can never crash the storefront. */
 function normalizeProduct(p: Product): Product {
