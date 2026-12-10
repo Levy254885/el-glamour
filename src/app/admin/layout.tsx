@@ -16,7 +16,7 @@ function can(me: Me, perm: string) {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, authReady } = useStore(); const path = usePathname();
   const [me, setMe] = useState<Me | null>(null); const [ok, setOk] = useState<boolean | null>(null); const [why, setWhy] = useState('');
-  const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [err, setErr] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false); const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [err, setErr] = useState('');
   // UI gate only. Every /api/admin/* route re-checks authorisation on the server.
   useEffect(() => {
     if (!user) { setOk(null); setMe(null); return; }
@@ -39,12 +39,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-ivory md:grid md:grid-cols-[230px_1fr]">
       <aside className="bg-white p-4 md:min-h-screen md:border-r"><p className="font-serif text-lg tracking-[0.25em]">ADMIN</p><p className="mb-4 text-[11px] capitalize text-charcoal/60">{me.email} · {me.role}</p>
-        <nav className="space-y-4">
-          <Link href="/admin" className={`block rounded px-2 py-1.5 text-[13px] ${path === '/admin' ? 'bg-blush font-semibold' : 'hover:bg-ivory'}`}>Dashboard</Link>
+        <button className="mb-3 border px-3 py-1.5 text-[12px] md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}>{menuOpen ? 'Close menu' : '☰ Menu'}</button>
+        <nav className={`space-y-4 ${menuOpen ? 'block' : 'hidden'} md:block`}>
+          <Link href="/admin" onClick={() => setMenuOpen(false)} className={`block rounded px-2 py-1.5 text-[13px] ${path === '/admin' ? 'bg-blush font-semibold' : 'hover:bg-ivory'}`}>Dashboard</Link>
           {NAV_GROUPS.map((g) => {
             const items = g.items.filter(([, , perm]) => (perm === 'manager' ? me.role === 'owner' || me.role === 'manager' : can(me, perm)));
             if (!items.length) return null;
-            const links = items.map(([l, h]) => { const href = `/admin/${h}`; return <Link key={l} href={href} className={`block rounded px-2 py-1.5 text-[13px] ${path === href ? 'bg-blush font-semibold' : 'hover:bg-ivory'}`}>{l}</Link>; });
+            const links = items.map(([l, h]) => { const href = `/admin/${h}`; return <Link key={l} href={href} onClick={() => setMenuOpen(false)} className={`block rounded px-2 py-1.5 text-[13px] ${path === href ? 'bg-blush font-semibold' : 'hover:bg-ivory'}`}>{l}</Link>; });
             return g.advanced ? <details key={g.title} open={items.some(([, h]) => path === `/admin/${h}`)}><summary className="label cursor-pointer px-2">{g.title}</summary><div className="mt-1">{links}</div></details>
               : <div key={g.title}><p className="label mb-1 px-2">{g.title}</p>{links}</div>;
           })}
