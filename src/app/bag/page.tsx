@@ -15,12 +15,12 @@ export default function Bag() {
   const blocked = lines.some((l) => !l.available);
   if (!items.length) return <div className="py-24 text-center"><h1 className="font-serif text-3xl">Your bag is empty</h1><Link href="/shop" className="btn mt-6">Continue shopping</Link></div>;
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-[1fr_340px]">
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 md:py-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
       <div><h1 className="font-serif text-3xl">Shopping bag</h1>
         <ul className="mt-6 divide-y border-y">{lines.map((l) => (
           <li key={l.sku} className="flex gap-4 py-5">
-            <div className="relative aspect-[4/5] w-24 shrink-0"><ProductImage src={l.image} alt={l.name} sizes="96px" /></div>
-            <div className="flex-1 text-[13px]"><p className="text-[11px] font-semibold uppercase tracking-nap">ELEGLAMOUR</p><p>{l.name}</p><p className="text-charcoal/60">{l.color} · {l.size}</p>
+            <div className="relative aspect-[4/5] w-20 shrink-0 sm:w-24"><ProductImage src={l.image} alt={l.name} sizes="96px" /></div>
+            <div className="min-w-0 flex-1 text-[13px]"><p className="text-[11px] font-semibold uppercase tracking-nap">ELEGLAMOUR</p><p>{l.name}</p><p className="text-charcoal/60">{l.color} · {l.size}</p>
               {l.fulfilment === 'sourced' && <p className="text-[11px] text-gold">Sourced to order</p>}
               {l.message && <p role="alert" className="text-[12px] text-[#b3261e]">{l.message}</p>}
               <div className="mt-3 flex items-center gap-3"><button aria-label="Decrease" className="h-7 w-7 border" onClick={() => setQty(l.sku, l.qty - 1)}>−</button><span>{l.qty}</span><button aria-label="Increase" className="h-7 w-7 border" disabled={l.qty >= l.maxQty} onClick={() => setQty(l.sku, l.qty + 1)}>+</button><button onClick={() => remove(l.sku)} className="ml-4 text-[11px] uppercase tracking-nap underline">Remove</button></div></div>
