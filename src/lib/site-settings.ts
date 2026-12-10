@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { adminConfigured, db } from './firebase-admin';
 
 export interface NavLink { label: string; href: string; highlight?: boolean }
@@ -53,15 +54,17 @@ export function mergeSite(d: any): SiteSettings {
     nav: arr(d.nav, DEFAULT_SITE.nav), footer: arr(d.footer, DEFAULT_SITE.footer), currencies: arr(d.currencies, DEFAULT_SITE.currencies),
   };
 }
+const readSite = unstable_cache(async () => { const s = await db().collection('store_settings').doc('site').get(); return s.exists ? (s.data() as Record<string, unknown>) : null; }, ['site-settings'], { revalidate: 300, tags: ['catalog'] });
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (!adminConfigured) return DEFAULT_SITE;
-  try { const s = await db().collection('store_settings').doc('site').get(); return s.exists ? mergeSite(s.data()) : DEFAULT_SITE; } catch { return DEFAULT_SITE; }
+  try { return mergeSite(await readSite()); } catch { return DEFAULT_SITE; }
 }
 /** Admin-edited page (Firestore `pages/{slug}`); falls back to built-in default text. */
+const readPage = unstable_cache(async (slug: string) => { const s = await db().collection('pages').doc(slug).get(); return s.exists ? (s.data() as Record<string, unknown>) : null; }, ['custom-page'], { revalidate: 300, tags: ['catalog'] });
 export async function getCustomPage(slug: string): Promise<{ title: string; body: string[] } | null> {
   if (!adminConfigured) return null;
   try {
-    const s = await db().collection('pages').doc(slug).get(); const d = s.data();
+    const d = await readPage(slug);
     return d ? { title: String(d.title ?? slug), body: String(d.body ?? '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean) } : null;
   } catch { return null; }
 }
