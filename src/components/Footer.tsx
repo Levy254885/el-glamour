@@ -8,9 +8,9 @@ export default function Footer({ site }: { site: SiteSettings }) {
   const c = site.contact; const ig = c.instagram.replace('@', '');
   return (
     <footer className="mt-24 border-t bg-ivory">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-6 lg:grid-cols-4 lg:py-14">
         {site.footer.map((g) => <div key={g.title}><p className="label mb-4 text-charcoal">{g.title}</p><ul className="space-y-2">{g.links.map((l) => <li key={l.label}><Link href={l.href} className="text-[13px] hover:underline">{l.label}</Link></li>)}</ul></div>)}
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <p className="label mb-4 text-charcoal">Newsletter</p>
           <form onSubmit={sub} className="flex gap-2"><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" aria-label="Email address" className="field" /><button className="btn !px-4">Join</button></form>
           {state === 'ok' && <p className="mt-2 text-xs text-gold" role="status">Thank you for subscribing.</p>}
