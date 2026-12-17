@@ -13,7 +13,7 @@ export default function OrdersAdmin() {
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   async function act(body: object) {
     const r = await fetch(`/api/admin/orders/${open.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeader()) }, body: JSON.stringify(body) });
-    const j = await r.json(); toast(r.ok ? 'Updated' : j.error ?? 'Failed');
+    const j = await r.json(); toast(r.ok ? (j.message ?? 'Updated') : (j.error ?? 'Failed'));
     if (r.ok) { const rr = await fetch('/api/admin/resource/orders', { headers: await authHeader() }); const l = await rr.json(); setOrders(l.sort((a: any, b: any) => b.createdAt - a.createdAt)); const fresh = l.find((o: any) => o.id === open.id); setOpen(fresh); loadProc(open.id); setNote(''); }
   }
   const list = orders.filter((o) => (!st || o.status === st) && (!q || `${o.number} ${o.email} ${o.name}`.toLowerCase().includes(q.toLowerCase())));
