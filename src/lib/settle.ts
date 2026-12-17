@@ -77,7 +77,7 @@ export async function settleByReference(reference: string, source: string): Prom
     stocked.forEach((l) => {
       const inv = f.collection('inventory').doc(l.sku);
       tx.update(inv, reservationActive ? { reserved: FieldValue.increment(-l.qty), onHand: FieldValue.increment(-l.qty) } : { onHand: FieldValue.increment(-l.qty) });
-      tx.set(f.collection('inventory_movements').doc(), { sku: l.sku, type: 'sale', qty: -l.qty, orderId: orderRef.id, reason: reservationActive ? undefined : 'late payment', at: Date.now() });
+      tx.set(f.collection('inventory_movements').doc(), { sku: l.sku, type: 'sale', qty: -l.qty, orderId: orderRef.id, ...(reservationActive ? {} : { reason: 'late payment' }), at: Date.now() });
     });
     if (rs.exists && r?.status !== 'committed') tx.update(resRef, { status: 'committed', committedAt: Date.now() });
     let hasSourced = false;
