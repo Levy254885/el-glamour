@@ -17,7 +17,7 @@ async function upload(file: File, kind: string): Promise<string> {
 export default function ResourceManager({ name }: { name: string }) {
   const def = RESOURCES[name]; const { toast } = useStore();
   const [rows, setRows] = useState<any[] | null>(null); const [edit, setEdit] = useState<{ id: string; data: Record<string, any>; isNew: boolean } | null>(null);
-  const load = useCallback(async () => { const r = await fetch(`/api/admin/resource/${name}`, { headers: await authHeader() }); setRows(r.ok ? await r.json() : []); }, [name]);
+  const load = useCallback(async () => { const r = await fetch(`/api/admin/resource/${name}`, { headers: await authHeader() }); if (r.ok) setRows(await r.json()); else { const j = await r.json().catch(() => null); setRows([]); toast(`Could not load (${r.status}): ${j?.error ?? 'server error'}`); } }, [name, toast]);
   useEffect(() => { setRows(null); setEdit(null); load(); }, [load]);
   if (!def) return <p>Unknown module.</p>;
   const show = (v: any) => (v == null ? '' : typeof v === 'object' ? JSON.stringify(v).slice(0, 60) : name !== '' && typeof v === 'number' && v > 1e12 ? new Date(v).toLocaleString() : String(v));
@@ -28,9 +28,9 @@ export default function ResourceManager({ name }: { name: string }) {
     if (!id) id = crypto.randomUUID().slice(0, 12);
     if (name === 'store_settings') { Object.assign(d, d.data ?? {}); delete d.data; }
     const r = await fetch(`/api/admin/resource/${name}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...(await authHeader()) }, body: JSON.stringify({ id, data: d }) });
-    if (r.ok) { toast('Saved'); setEdit(null); load(); } else toast((await r.json()).error ?? 'Save failed');
+    if (r.ok) { toast('Saved'); setEdit(null); load(); } else { const j = await r.json().catch(() => null); toast(`Could not save (${r.status}): ${j?.error ?? 'server error — see the Vercel logs'}`); }
   }
-  async function del(id: string) { if (!confirm(name === 'products' ? 'Archive this product?' : 'Delete this record?')) return; const r = await fetch(`/api/admin/resource/${name}?id=${encodeURIComponent(id)}`, { method: 'DELETE', headers: await authHeader() }); toast(r.ok ? 'Done' : 'Failed'); load(); }
+  async function del(id: string) { if (!confirm(name === 'products' ? 'Archive this product?' : 'Delete this record?')) return; const r = await fetch(`/api/admin/resource/${name}?id=${encodeURIComponent(id)}`, { method: 'DELETE', headers: await authHeader() }); if (r.ok) toast('Done'); else { const j = await r.json().catch(() => null); toast(`Failed (${r.status}): ${j?.error ?? 'server error'}`); } load(); }
   function renderInput(f: Field) {
     const v = edit!.data[f.key]; const set = (x: any) => setEdit({ ...edit!, data: { ...edit!.data, [f.key]: x } });
     switch (f.type) {
