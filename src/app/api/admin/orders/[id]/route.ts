@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/firebase-admin';
 import { audit, requireAdmin } from '@/lib/auth';
+import { FieldValue } from 'firebase-admin/firestore';
+import { revalidatePath } from 'next/cache';
 import { releaseReservation } from '@/lib/inventory';
 import { sendEmail, templates } from '@/lib/email';
 import { payments } from '@/lib/payments';
@@ -39,19 +41,43 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const snap = await ref.get(); if (!snap.exists) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const o = snap.data()!; const items = [...o.items] as OrderItem[]; const x = a.data;
   const paid = o.paymentStatus === 'paid';
-  let msg: [string, string] | null = null;
+  let msg: [string, string] | null = null; let note: string | undefined;
 
   if (x.type === 'note') { await ref.update({ notes: [...(o.notes ?? []), { text: x.text, by: actor.email ?? actor.uid, at: Date.now() }] }); }
   else if (x.type === 'cancel') {
     if (o.status === 'cancelled' || o.status === 'refunded') return NextResponse.json({ error: 'Already closed' }, { status: 409 });
     if (items.some((i) => i.status === 'shipped' || i.status === 'delivered')) return NextResponse.json({ error: 'Items already shipped' }, { status: 409 });
-    if (!paid) await releaseReservation(firestore, id, 'admin_cancel'); // before payment: just release. After payment: no auto-restock — restock is a deliberate adjustment.
-    items.forEach((i) => (i.status = 'cancelled'));
-    await ref.update({ items, status: 'cancelled', ...(paid ? {} : { paymentStatus: 'cancelled' }), updatedAt: Date.now() });
+    if (!paid) {
+      await releaseReservation(firestore, id, 'admin_cancel'); // unpaid: just release the hold
+      items.forEach((i) => (i.status = 'cancelled'));
+      await ref.update({ items, status: 'cancelled', paymentStatus: 'cancelled', updatedAt: Date.now() });
+      note = 'Order cancelled — the held stock was released.';
+    } else {
+      // Paid: stock was already deducted at payment, so put every unshipped stocked item back — once only (guarded per item).
+      const restocked = await firestore.runTransaction(async (tx) => {
+        const cur = (await tx.get(ref)).data()!; if (cur.status === 'cancelled') return -1;
+        const its = cur.items as OrderItem[]; let n = 0;
+        its.forEach((it) => {
+          if (it.fulfilment === 'stocked' && !it.restocked && it.status !== 'cancelled') {
+            tx.update(firestore.collection('inventory').doc(it.sku), { onHand: FieldValue.increment(it.qty) });
+            tx.set(firestore.collection('inventory_movements').doc(), { sku: it.sku, type: 'restock', qty: it.qty, orderId: id, reason: 'Order cancelled', by: actor.uid, at: Date.now() });
+            it.restocked = true; n += it.qty;
+          }
+          it.status = 'cancelled';
+        });
+        tx.update(ref, { items: its, status: 'cancelled', updatedAt: Date.now() });
+        return n;
+      });
+      if (restocked === -1) return NextResponse.json({ error: 'Already closed' }, { status: 409 });
+      const procs = await firestore.collection('procurement').where('orderId', '==', id).get();
+      await Promise.all(procs.docs.filter((d) => d.data().status !== 'cancelled').map((d) => d.ref.update({ status: 'cancelled', updatedAt: Date.now() })));
+      note = restocked > 0 ? `Order cancelled — ${restocked} item${restocked === 1 ? '' : 's'} returned to stock.` : 'Order cancelled (no stocked items to return).';
+      revalidatePath('/', 'layout'); // product pages stop showing "sold out" straight away
+    }
   } else if (x.type === 'reverify') {
     const r = await settleOrderById(id, 'admin-reverify');
     await audit(actor, 'order:reverify', id, { result: r.status });
-    return NextResponse.json({ ok: true, payment: r.status });
+    return NextResponse.json({ ok: true, payment: r.status, message: `Payment check: ${r.status.replace(/_/g, ' ')}` });
   } else if (!paid) return NextResponse.json({ error: 'Order is not paid' }, { status: 409 });
   else if (x.type === 'item_status') { if (!items[x.idx]) return NextResponse.json({ error: 'No such item' }, { status: 404 }); items[x.idx].status = x.status; await ref.update({ items, status: rollup(items, o.status), updatedAt: Date.now() }); }
   else if (x.type === 'ship') {
@@ -84,5 +110,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
   await audit(actor, `order:${x.type}`, id, { ...x });
   if (msg) await sendEmail(o.email, templates.update(o.number, o.name, msg[0], msg[1]));
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, message: note });
 }
