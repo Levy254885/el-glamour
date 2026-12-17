@@ -13,3 +13,9 @@ body { background: #fff; color: var(--ink); font-family: var(--font-sans), Helve
   .label { @apply block text-[11px] uppercase tracking-nap text-charcoal/60; }
 }
 .ph { background: linear-gradient(160deg, #F7E3E5, #E8D8C5); }
+
+@keyframes floaty { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(24px, -28px, 0) scale(1.08); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+.animate-float { animation: floaty 14s ease-in-out infinite; }
+.animate-rise { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .animate-float, .animate-rise { animation: none; } html { scroll-behavior: auto; } }
