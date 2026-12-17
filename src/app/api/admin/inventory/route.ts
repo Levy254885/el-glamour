@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { FieldValue } from 'firebase-admin/firestore';
 import { db } from '@/lib/firebase-admin';
 import { audit, requireAdmin } from '@/lib/auth';
+import { revalidatePath } from 'next/cache';
 const schema = z.object({ sku: z.string().min(1), delta: z.number().int().optional(), setTo: z.number().int().min(0).optional(), reason: z.string().min(2).max(200), lowStockThreshold: z.number().int().min(0).optional() });
 export async function POST(req: Request) {
   const actor = await requireAdmin(req, 'inventory');
@@ -21,5 +22,6 @@ export async function POST(req: Request) {
   } catch (e) { return NextResponse.json({ error: (e as Error).message === 'BELOW_RESERVED' ? 'Cannot set stock below reserved quantity' : 'Failed' }, { status: 409 }); }
   void FieldValue;
   await audit(actor, 'inventory:adjust', p.data.sku, { ...p.data });
+  revalidatePath('/', 'layout');
   return NextResponse.json({ ok: true });
 }
