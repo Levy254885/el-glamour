@@ -6,6 +6,7 @@ import { adminConfigured, db } from '@/lib/firebase-admin';
 import { cld } from '@/lib/cloudinary';
 import ProductBuy from '@/components/ProductBuy';
 import ProductCard from '@/components/ProductCard';
+import Slider from '@/components/Slider';
 import RecentlyViewed from '@/components/RecentlyViewed';
 export const revalidate = 60;
 type P = { params: Promise<{ slug: string }> };
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 export default async function ProductPage({ params }: P) {
   const p = await getProduct((await params).slug); if (!p) notFound();
-  const all = await getProducts(); const related = all.filter((x) => x.id !== p.id && (x.category === p.category || x.collections.some((c) => p.collections.includes(c)))).slice(0, 4);
+  const all = await getProducts(); const related = all.filter((x) => x.id !== p.id && (x.category === p.category || x.collections.some((c) => p.collections.includes(c)))).slice(0, 8);
   let stock: Record<string, number> = {};
   if (p.fulfilment === 'stocked' && adminConfigured) {
     const snaps = await db().getAll(...p.variants.map((v) => db().collection('inventory').doc(v.sku)));
@@ -30,7 +31,7 @@ export default async function ProductPage({ params }: P) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(bc) }} />
       <nav aria-label="Breadcrumb" className="mb-4 text-[11px] uppercase tracking-nap text-charcoal/60"><Link href="/shop">Clothing</Link> / <Link href={`/shop?category=${p.category}`} className="capitalize">{p.category}</Link></nav>
       <ProductBuy product={p} stock={stock} />
-      {related.length > 0 && <section className="mt-20"><h2 className="mb-6 text-center font-serif text-2xl">You may also like</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div></section>}
+      {related.length > 0 && <section className="mt-20"><h2 className="mb-6 text-center font-serif text-2xl">You may also like</h2><Slider label="Related products">{related.map((r) => <ProductCard key={r.id} p={r} />)}</Slider></section>}
       <RecentlyViewed current={p} />
     </div>
   );
