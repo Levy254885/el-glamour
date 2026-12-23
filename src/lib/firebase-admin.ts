@@ -1,5 +1,5 @@
 import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
-import { getFirestore, initializeFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { getAuth, type Auth } from 'firebase-admin/auth';
 
 const REQUIRED = ['FIREBASE_ADMIN_PROJECT_ID', 'FIREBASE_ADMIN_CLIENT_EMAIL', 'FIREBASE_ADMIN_PRIVATE_KEY'];
@@ -19,9 +19,10 @@ function getApp(): App {
 }
 export const db = (): Firestore => {
   if (fs) return fs;
-  const a = getApp();
-  // Skip fields whose value is undefined instead of failing the whole write.
-  try { fs = initializeFirestore(a, { ignoreUndefinedProperties: true }); } catch { fs = getFirestore(a); }
+  const f = getFirestore(getApp());
+  // Skip fields whose value is undefined instead of failing the whole write. settings() may only be called once; ignore if already initialised.
+  try { f.settings({ ignoreUndefinedProperties: true }); } catch { /* already initialised */ }
+  fs = f;
   return fs;
 };
 export const adminAuth = (): Auth => getAuth(getApp());
