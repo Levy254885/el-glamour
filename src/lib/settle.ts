@@ -1,4 +1,4 @@
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue } from './firebase-admin';
 import { db } from './firebase-admin';
 import { payments } from './payments';
 import { decideSettlement } from './payments/paystack-utils';
