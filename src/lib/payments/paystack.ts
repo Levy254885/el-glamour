@@ -6,7 +6,7 @@ const secretKey = () => { const k = process.env.PAYSTACK_SECRET_KEY?.trim(); if 
 
 async function call(path: string, init?: { method?: string; body?: unknown }) {
   const res = await fetch(`${API}${path}`, {
-    method: init?.method ?? 'GET', cache: 'no-store', signal: AbortSignal.timeout(15_000),
+    method: init?.method ?? 'GET', signal: AbortSignal.timeout(15_000),
     headers: { Authorization: `Bearer ${secretKey()}`, 'Content-Type': 'application/json' },
     body: init?.body ? JSON.stringify(init.body) : undefined,
   });
