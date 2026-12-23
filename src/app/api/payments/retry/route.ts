@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue } from '@/lib/firebase-admin';
 import { db } from '@/lib/firebase-admin';
 import { payments } from '@/lib/payments';
 import { settleOrderById } from '@/lib/settle';
