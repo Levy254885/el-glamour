@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/firebase-admin';
 import { verifyUser } from '@/lib/auth';
-const strip = (id: string, d: FirebaseFirestore.DocumentData) => { const { accessToken, txRef, txRefs, ...rest } = d; void accessToken; void txRef; void txRefs; return { id, ...rest }; };
+const strip = (id: string, d: Record<string, any>) => { const { accessToken, txRef, txRefs, ...rest } = d; void accessToken; void txRef; void txRefs; return { id, ...rest }; };
 // GET ?id=&t=  (guest tracking via secret token)  or authenticated list of own orders
 export async function GET(req: Request) {
   const u = new URL(req.url); const id = u.searchParams.get('id'); const t = u.searchParams.get('t');
