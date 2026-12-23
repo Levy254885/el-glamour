@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue } from '@/lib/firebase-admin';
 import { db } from '@/lib/firebase-admin';
 import { audit, requireAdmin } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
