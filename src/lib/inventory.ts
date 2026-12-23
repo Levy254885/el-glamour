@@ -1,5 +1,5 @@
-import type { Firestore, Transaction } from 'firebase-admin/firestore';
-import { FieldValue } from 'firebase-admin/firestore';
+import type { Firestore, Transaction } from './firebase-admin';
+import { FieldValue } from './firebase-admin';
 
 export const RESERVATION_MINUTES = 30;
 export interface StockLine { sku: string; qty: number; productId: string }
