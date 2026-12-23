@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/firebase-admin';
 import { audit, requireAdmin } from '@/lib/auth';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue } from '@/lib/firebase-admin';
 import { revalidatePath } from 'next/cache';
 import { releaseReservation } from '@/lib/inventory';
 import { sendEmail, templates } from '@/lib/email';
