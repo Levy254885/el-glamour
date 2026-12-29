@@ -1,5 +1,5 @@
 @tailwind base; @tailwind components; @tailwind utilities;
-:root { --ink: #151515; }
+:root { --ink: #151515; --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 html, body { max-width: 100%; overflow-x: clip; }
 img, svg, video { max-width: 100%; height: auto; }
