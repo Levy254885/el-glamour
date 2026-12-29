@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import Providers from '@/components/Providers';
@@ -8,8 +7,8 @@ import Footer from '@/components/Footer';
 import Consent from '@/components/Consent';
 import { getSiteSettings } from '@/lib/site-settings';
 
-const serif = Cormorant_Garamond({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-serif', display: 'swap' });
-const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+// Fonts load from Google's stylesheet at run time (not downloaded during the build), with safe fallbacks while they load. See --font-serif / --font-sans in globals.css.
+const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap';
 const url = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
 export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,7 +26,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const ig = site.contact.instagram.replace('@', '');
   const org = { '@context': 'https://schema.org', '@type': 'Organization', name: site.brandName, url, ...(ig ? { sameAs: [`https://instagram.com/${ig}`] } : {}) };
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={FONTS_URL} />
+      </head>
       <body>
         <Script id="org-ld" type="application/ld+json" strategy="beforeInteractive">{JSON.stringify(org)}</Script>
         <Providers><Header site={site} /><main id="main">{children}</main><Footer site={site} /><Consent /></Providers>
